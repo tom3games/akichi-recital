@@ -157,6 +157,20 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .tutEnd{text-align:center;font-weight:700;font-size:13px;margin-top:8px;white-space:pre-line}
 .tutmic{display:block;margin:2px auto 8px;width:120px;height:70px}
 #toast{position:fixed;left:50%;bottom:22svh;transform:translateX(-50%);z-index:60;background:rgba(20,18,28,.88);color:#fff;font-weight:700;padding:8px 14px;border-radius:6px;font-size:14px}
+
+/* 2026-11-28 背の低い画面（X のアプリの中）で広告を出す時だけ横丁が html に tm-adlift を付ける。号外を詰めて広告の場所を作る（max-height:640px の詰め方と同じ向き） */
+html.tm-adlift .photo{aspect-ratio:16/3.6}
+html.tm-adlift #rHead{font-size:26px;margin:4px 0 2px}
+html.tm-adlift #rSub{font-size:12px;line-height:1.3}
+html.tm-adlift .gauges{margin-top:4px;gap:2px 8px}
+html.tm-adlift #rStamp{width:64px;height:64px;font-size:9px}
+html.tm-adlift #rStamp em{font-size:17px}
+html.tm-adlift .rrow>button{min-height:40px}
+html.tm-adlift .rrow.small>button{min-height:36px}
+html.tm-adlift #vResult{padding-top:calc(max(8px,env(safe-area-inset-top)) + 40px);padding-bottom:calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 6px)}
+html.tm-adlift .rbtns{gap:4px}
+html.tm-adlift .rbtns .rrow{gap:6px}
+html.tm-adlift .rfoot a,html.tm-adlift .rfoot button{min-height:20px}
 </style>
 </head>
 <body>
