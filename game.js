@@ -642,7 +642,7 @@
     $('loadTxt').textContent = T('loading')
     $('tT1').textContent = T('title1'); $('tT2').textContent = T('title2'); $('tLead').textContent = T('lead')
     $('tMic').textContent = T('mic'); $('tPriv').textContent = T('privacy'); $('bFinger').textContent = T('finger')
-    $('bHow').textContent = T('how'); $('bHow2').textContent = T('how'); $('bLang').textContent = T('lang'); $('aPriv').textContent = T('privacyLink')
+    $('bHow').setAttribute('aria-label', T('how')); $('bHow2').textContent = T('how'); $('bLang').textContent = T('lang'); $('aPriv').textContent = T('privacyLink')
     $('recTxt').textContent = T('rec'); $('reqLbl').textContent = T('req'); $('fingerTip').textContent = T('fingerSing'); $('bHeart').textContent = T('fingerBtn')
     $('skipHint').textContent = T('skip')
     $('tutT').textContent = T('tutT'); $('tutSub').textContent = isTouch ? T('tutPhone') : T('tutPc'); $('tut1').textContent = T('tut1'); $('tut2').textContent = T('tut2'); $('tut3').textContent = T('tut3'); $('tutEnd').textContent = T('tutEnd'); $('bTutOk').textContent = T('tutOk')
