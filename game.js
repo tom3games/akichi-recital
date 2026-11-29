@@ -648,7 +648,7 @@
     $('tutT').textContent = T('tutT'); $('tutSub').textContent = isTouch ? T('tutPhone') : T('tutPc'); $('tut1').textContent = T('tut1'); $('tut2').textContent = T('tut2'); $('tut3').textContent = T('tut3'); $('tutEnd').textContent = T('tutEnd'); $('bTutOk').textContent = T('tutOk')
     $('howT').textContent = T('howT'); $('howList').innerHTML = T('howBody').map(s => `<li>${s}</li>`).join(''); $('howReq').textContent = T('howReq'); $('howLadder').textContent = T('ladder'); $('howFinger').textContent = T('howFinger'); $('howCred').textContent = T('credits'); $('bHowClose').textContent = T('howClose')
     $('bDenFinger').textContent = T('finger'); $('bDenRetry').textContent = T('retry'); $('bDenBack').textContent = T('back')
-    $('btnAgain').textContent = T('again'); $('bSave').textContent = T('save'); $('bPost').textContent = T('post')
+    $('btnAgain').textContent = T('again'); $('bPost').textContent = T('post')
     if (lastR) fillResult(lastR)
   }
   function goTitle() {
@@ -1132,17 +1132,6 @@
     x.restore()
     return c
   }
-  async function onSave() {
-    if (!lastR) return
-    const c = await makeCard(lastR)
-    const blob = await new Promise(ok => c.toBlob(ok, 'image/png'))
-    window.__cardSize = blob ? blob.size : 0
-    if (window.TM) TM.share('save')
-    if (!blob) return
-    const file = new File([blob], 'akichi-recital.png', { type: 'image/png' })
-    try { if (navigator.canShare && navigator.canShare({ files: [file] }) && isTouch) { await navigator.share({ files: [file] }); return } } catch (e) { if (e && e.name === 'AbortError') return }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'akichi-recital.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T('saved'))
-  }
   function postUrl(R) {
     const lv = R.kind === 'tier' ? ` ${T('level')}${R.tier}/10` : ''
     const text = T('shareTxt')(headOf(R), lv)
@@ -1171,7 +1160,6 @@
   $('bDenBack').addEventListener('click', () => { modal('pDenied', false); goTitle() })
   $('btnAgain').addEventListener('click', () => { unlockAudio(); stopReplay(); if (mode === 'finger') beginRound(); else startMic() })
   $('bReplay').addEventListener('click', onReplay)
-  $('bSave').addEventListener('click', onSave)
   $('bPost').addEventListener('click', onPost)
   $('vShow').addEventListener('pointerdown', () => { if (show_ && show_.next) show_.skip() })
   $('vSus').addEventListener('pointerdown', e => { e.preventDefault(); if (sus_) sus_.skip() })
