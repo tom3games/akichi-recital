@@ -648,7 +648,7 @@
     $('tutT').textContent = T('tutT'); $('tutSub').textContent = isTouch ? T('tutPhone') : T('tutPc'); $('tut1').textContent = T('tut1'); $('tut2').textContent = T('tut2'); $('tut3').textContent = T('tut3'); $('tutEnd').textContent = T('tutEnd'); $('bTutOk').textContent = T('tutOk')
     $('howT').textContent = T('howT'); $('howList').innerHTML = T('howBody').map(s => `<li>${s}</li>`).join(''); $('howReq').textContent = T('howReq'); $('howLadder').textContent = T('ladder'); $('howFinger').textContent = T('howFinger'); $('howCred').textContent = T('credits'); $('bHowClose').textContent = T('howClose')
     $('bDenFinger').textContent = T('finger'); $('bDenRetry').textContent = T('retry'); $('bDenBack').textContent = T('back')
-    $('btnAgain').textContent = T('again'); $('bPost').textContent = T('post')
+    $('btnAgain').textContent = T('again'); $('bPost').setAttribute('aria-label', T('post'))
     if (lastR) fillResult(lastR)
   }
   function goTitle() {

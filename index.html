@@ -134,11 +134,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #bReplay{background:#f2ecdf;border:2px solid #23121a;display:flex;align-items:center;justify-content:center;gap:6px}
 #bReplay svg{width:18px;height:18px}
 #bReplay:disabled{opacity:.55}
+.rrow>.xSq{flex:none;width:46px;padding:0;display:grid;place-items:center;border-radius:14px;background:#000;color:#fff;border:2px solid #23121a;box-shadow:0 4px 0 #3a3f47}
+.rrow>.xSq svg{width:44%;height:44%;fill:currentColor;stroke:none}
 .rrow.small>button{min-height:40px;font-size:14px;background:rgba(242,236,223,.9);border:1.5px solid #23121a}
 .rfoot{display:flex;justify-content:center;gap:14px;font-size:11px}
 @media (max-height:700px){.photo{aspect-ratio:16/6.2}.rbtns{padding-top:6px;gap:5px}}
 /* X のアプリの中で背の低い画面: 下の帯（--inapp-bot）の分だけ号外を詰める */
-@media (max-height:640px){html.inapp-x .photo{aspect-ratio:16/3.8}html.inapp-x #rHead{font-size:24px;margin:4px 0 2px}html.inapp-x .gauges{margin-top:4px;gap:2px 8px}html.inapp-x .rrow>button{min-height:40px}html.inapp-x .rrow.small>button{min-height:36px}html.inapp-x #vResult{padding-top:calc(max(8px,env(safe-area-inset-top)) + 40px)}}
+@media (max-height:640px){html.inapp-x .photo{aspect-ratio:16/3.8}html.inapp-x #rHead{font-size:24px;margin:4px 0 2px}html.inapp-x .gauges{margin-top:4px;gap:2px 8px}html.inapp-x .rrow>button{min-height:40px}html.inapp-x .rrow>.xSq{width:40px}html.inapp-x .rrow.small>button{min-height:36px}html.inapp-x #vResult{padding-top:calc(max(8px,env(safe-area-inset-top)) + 40px)}}
 .rfoot a,.rfoot button{color:rgba(255,255,255,.75);text-decoration:none;font-size:11px;min-height:24px}
 
 /* ---------- 板（遊び方・最初の説明・マイク不可） ---------- */
@@ -166,6 +168,7 @@ html.tm-adlift .gauges{margin-top:4px;gap:2px 8px}
 html.tm-adlift #rStamp{width:64px;height:64px;font-size:9px}
 html.tm-adlift #rStamp em{font-size:17px}
 html.tm-adlift .rrow>button{min-height:40px}
+html.tm-adlift .rrow>.xSq{width:40px}
 html.tm-adlift .rrow.small>button{min-height:36px}
 html.tm-adlift #vResult{padding-top:calc(max(8px,env(safe-area-inset-top)) + 40px);padding-bottom:calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 6px)}
 html.tm-adlift .rbtns{gap:4px}
@@ -222,8 +225,7 @@ html.tm-adlift .rfoot a,html.tm-adlift .rfoot button{min-height:20px}
     <div class="gauges" id="rGauges"></div>
   </article>
   <div class="rbtns">
-    <div class="rrow"><button id="bReplay"></button><button id="btnAgain"></button></div>
-    <div class="rrow small"><button id="bPost"></button></div>
+    <div class="rrow"><button id="bReplay"></button><button id="btnAgain"></button><button id="bPost" class="xSq" type="button" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></button></div>
     <div class="rfoot" data-home-slot><button id="bHow2"></button></div>
   </div>
 </main>
@@ -290,7 +292,8 @@ html.tm-adlift .rfoot a,html.tm-adlift .rfoot button{min-height:20px}
 <script src="sfx.js?v=2"></script>
 <script src="analyzer.js?v=3"></script>
 <script src="data.js?v=2"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 <script src="support.js?v=5" data-ja="のど飴" data-en="a throat lozenge"></script>
+<script>(function(){var a=document.getElementById('btnAgain'),x=document.getElementById('bPost');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>
