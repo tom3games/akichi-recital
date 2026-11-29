@@ -1160,6 +1160,7 @@
   $('bDenBack').addEventListener('click', () => { modal('pDenied', false); goTitle() })
   $('btnAgain').addEventListener('click', () => { unlockAudio(); stopReplay(); if (mode === 'finger') beginRound(); else startMic() })
   $('bReplay').addEventListener('click', onReplay)
+  $('bPost').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('bPost').click() } })
   $('bPost').addEventListener('click', onPost)
   $('vShow').addEventListener('pointerdown', () => { if (show_ && show_.next) show_.skip() })
   $('vSus').addEventListener('pointerdown', e => { e.preventDefault(); if (sus_) sus_.skip() })
