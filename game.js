@@ -5,7 +5,21 @@
   const $ = id => document.getElementById(id)
   const AN = window.Analyzer
   const LS = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
-  let lang = LS.get('ar_lang') || (/^ja/i.test(navigator.language || '') ? 'ja' : 'en')
+  // 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）
+  const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+  let lang = (q => LANGS.includes(q) ? q : LANGS.includes(LS.get('ar_lang')) ? LS.get('ar_lang') : (n => /^ja/i.test(n) ? 'ja' : /^ko/i.test(n) ? 'ko' : 'en')(navigator.language || ''))((new URLSearchParams(location.search).get('lang') || '').slice(0, 2))
+  const S3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+  const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+  function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+  function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))) }
+  function bindLangMenu(pick) {
+    document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+    document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+    const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+  }
+
   const T = k => D.ui[lang][k]
   const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
   const rnd = (a, b) => a + Math.random() * (b - a)
@@ -639,10 +653,12 @@
   // ---------------- タイトル ----------------
   function applyLang() {
     document.documentElement.lang = lang
+    if (lang === 'ko' && document.fonts && document.fonts.load) ['800 40px "Nanum Myeongjo"', '700 30px "Gothic A1"', '900 30px "Gothic A1"', '30px "Gaegu"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
+    { const b = $('telop').querySelector('b'); if (b) b.textContent = lang === 'ko' ? '속보' : '速報' }   // 速報の帯（日本語・英語は元のまま）
     $('loadTxt').textContent = T('loading')
     $('tT1').textContent = T('title1'); $('tT2').textContent = T('title2'); $('tLead').textContent = T('lead')
     $('tMic').textContent = T('mic'); $('tPriv').textContent = T('privacy'); $('bFinger').textContent = T('finger')
-    $('bHow').setAttribute('aria-label', T('how')); $('bHow2').textContent = T('how'); $('bLang').textContent = T('lang'); $('aPriv').textContent = T('privacyLink')
+    $('bHow').setAttribute('aria-label', T('how')); $('bHow2').textContent = T('how'); langButton(); $('aPriv').textContent = T('privacyLink')
     $('recTxt').textContent = T('rec'); $('reqLbl').textContent = T('req'); $('fingerTip').textContent = T('fingerSing'); $('bHeart').textContent = T('fingerBtn')
     $('skipHint').textContent = T('skip')
     $('tutT').textContent = T('tutT'); $('tutSub').textContent = isTouch ? T('tutPhone') : T('tutPc'); $('tut1').textContent = T('tut1'); $('tut2').textContent = T('tut2'); $('tut3').textContent = T('tut3'); $('tutEnd').textContent = T('tutEnd'); $('bTutOk').textContent = T('tutOk')
@@ -996,7 +1012,7 @@
     singer_ = () => { if (V.sing) lvSing(); else V.level *= 0.9 }
     if (R.kind === 'none') {
       singer_ = () => { V.level = 0 }
-      at(0.6, () => { V.leaves.push({ x: -260, y: -60, vx: 120, vy: -10, rot: 0, vr: 3, c: '#a3b04a' }); V.shrug = 1; telop(D.none[lang === 'ja' ? 'ja' : 'en']) })
+      at(0.6, () => { V.leaves.push({ x: -260, y: -60, vx: 120, vy: -10, rot: 0, vr: 3, c: '#a3b04a' }); V.shrug = 1; telop(D.none[lang]) })
       at(1.4, () => { V.yawn = 1 })
       t = 2.8
     } else if (R.kind === 'good') {
@@ -1030,7 +1046,7 @@
   const EFFECTS = {
     1() { V.crows.forEach((c, i) => after(i * 0.09, () => { c.fall = true; c.vy = -120; for (let j = 0; j < 4; j++) V.parts.push({ k: 'feather', x: c.x, y: -300, vx: rnd(-40, 40), vy: rnd(-30, 20), g: 30, rot: rnd(0, 6), vr: rnd(-3, 3), life: 1.6, decay: 0.5 }) })); Snd.play('crow'); after(0.2, () => Snd.play('crow', { rate: 0.85 })); Snd.play('flap', { vol: 0.6 }) },
     2() {
-      V.angry = 1; V.bubble = { x: 160, y: -228, text: lang === 'ja' ? 'うるさい！' : 'QUIET!', size: 18 }; Snd.play('slam', { vol: 0.6 })
+      V.angry = 1; V.bubble = { x: 160, y: -228, text: S3('うるさい！', 'QUIET!', '시끄러워!'), size: 18 }; Snd.play('slam', { vol: 0.6 })
       after(0.33, () => {
         V.bubble = null; V.broken = 1; boost(0.5); Snd.play('glass'); after(0.12, () => Snd.play('glass', { rate: 0.9 })); after(0.26, () => Snd.play('glass', { rate: 1.1 }))
         for (let i = 0; i < 40; i++) V.parts.push({ k: 'shard', x: rnd(-220, 230), y: rnd(-210, -60), vx: rnd(-60, 60), vy: rnd(-80, 10), g: 500, rot: rnd(0, 6), vr: rnd(-8, 8), life: 1.4 })
@@ -1063,18 +1079,18 @@
   function readOf(key, v) { const a = D.read[key][lang]; return a[v < 25 ? 0 : v < 50 ? 1 : v < 80 ? 2 : 3] }
   function headOf(R) { return R.kind === 'good' ? D.good[lang] : R.kind === 'none' ? D.none[lang] : D.tiers[R.tier][lang] }
   function subOf(R) {
-    const key = lang === 'ja' ? 'subJa' : 'subEn'
+    const key = S3('subJa', 'subEn', 'subKo')
     const src = R.kind === 'good' ? D.good : R.kind === 'none' ? (R.whisper ? D.whisper : D.none) : D.tiers[R.tier]
     return src[key][R.subI % src[key].length]
   }
-  function dateStr() { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日\n夕刊` : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + '\nEvening' }
-  function stampOf(R) { return R.kind === 'tier' ? `${T('level')}<em>${R.tier}/10</em>` : R.kind === 'good' ? (lang === 'ja' ? '被害<em>なし</em>' : 'No<em>damage</em>') : (lang === 'ja' ? '本日<em>無音</em>' : 'Total<em>silence</em>') }
+  function dateStr() { const d = new Date(); return lang === 'ko' ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일\n석간` : lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日\n夕刊` : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + '\nEvening' }
+  function stampOf(R) { return R.kind === 'tier' ? `${T('level')}<em>${R.tier}/10</em>` : R.kind === 'good' ? S3('被害<em>なし</em>', 'No<em>damage</em>', '피해<em>없음</em>') : S3('本日<em>無音</em>', 'Total<em>silence</em>', '오늘은<em>무음</em>') }
   function fillResult(R) {
     $('rName').textContent = T('paper'); $('rEx').textContent = T('extra'); $('rDate').textContent = dateStr()
     $('rHead').textContent = headOf(R); $('rSub').textContent = subOf(R)
     if (R.photo) $('rPhoto').src = R.photo
     $('rStamp').innerHTML = stampOf(R)
-    const badges = []; if (R.reqOk) badges.push(T('reqOk')); if (R.ufo) badges.push(T('ufo')); if (R.encore) badges.push(lang === 'ja' ? 'アンコール' : 'Encore')
+    const badges = []; if (R.reqOk) badges.push(T('reqOk')); if (R.ufo) badges.push(T('ufo')); if (R.encore) badges.push(S3('アンコール', 'Encore', '앙코르'))
     $('rBadges').innerHTML = badges.map(b => `<span>${b}</span>`).join('')
     $('rGauges').innerHTML = ['vol', 'lost', 'wild', 'persist'].map(k => `<span>${T('g_' + k)}</span><span class="bar"><i style="width:${R.gauges[k]}%"></i></span><span class="rd">${readOf(k, R.gauges[k])}</span>`).join('')
     const rb = $('bReplay')
@@ -1103,7 +1119,7 @@
     x.fillStyle = '#2b2f55'; x.fillRect(0, 0, w, h)
     x.save(); x.translate(w / 2, h / 2); x.rotate(-0.015); x.translate(-w / 2, -h / 2)
     x.fillStyle = '#f2ecdf'; x.fillRect(50, 50, w - 100, h - 100)
-    const min = '"Shippori Mincho B1","Hiragino Mincho ProN",serif', ui = '"Zen Kaku Gothic New","Hiragino Sans",sans-serif'
+    const min = '"Shippori Mincho B1","Nanum Myeongjo","Hiragino Mincho ProN","AppleMyungjo",serif', ui = '"Zen Kaku Gothic New","Gothic A1","Hiragino Sans","Apple SD Gothic Neo",sans-serif'
     x.fillStyle = '#231f2b'; x.font = `800 58px ${min}`; x.textBaseline = 'alphabetic'; x.fillText(T('paper'), 90, 140)
     const nw = x.measureText(T('paper')).width
     x.fillStyle = '#c4302b'; x.fillRect(110 + nw, 92, 100, 62); x.fillStyle = '#fff'; x.font = `800 40px ${min}`; x.fillText(T('extra'), 120 + nw, 138)
@@ -1154,7 +1170,7 @@
   $('bHow2').addEventListener('click', () => modal('pHow', true))
   $('bHowClose').addEventListener('click', () => modal('pHow', false))
   $('bTutOk').addEventListener('click', () => { LS.set('ar_tut', '1'); modal('pTut', false); const p = pendingStart; pendingStart = null; if (p === 'mic') startMic(); else if (p === 'finger') { mode = 'finger'; beginRound() } })
-  $('bLang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; LS.set('ar_lang', lang); applyLang() })
+  bindLangMenu(l => { lang = l; LS.set('ar_lang', lang); applyLang() })
   $('bDenFinger').addEventListener('click', onFinger)
   $('bDenRetry').addEventListener('click', () => { modal('pDenied', false); unlockAudio(); startMic() })
   $('bDenBack').addEventListener('click', () => { modal('pDenied', false); goTitle() })
@@ -1170,6 +1186,7 @@
 
   // ---------------- 検証用の窓口 ----------------
   window.ar = {
+    setLang: l => { lang = l; applyLang() },
     V, D, get lastR() { return lastR }, get mode() { return mode }, get request() { return request }, set request(v) { request = v },
     dbg: { pause(p) { paused = p }, step(n = 1) { for (let i = 0; i < n; i++) stepWorld() } },
     // 台本どおりに結果を出す（撮影・OGP 用）。f は analyzer の数字

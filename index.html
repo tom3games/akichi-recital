@@ -20,9 +20,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='38' cy='22' r='15' fill='%23cfd3da' stroke='%23222' stroke-width='4'/%3E%3Cpath d='M28 32 10 56' stroke='%23222' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gothic+A1:wght@500;700;900&family=Nanum+Myeongjo:wght@700;800&family=Yusei+Magic&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
+/* 韓国語: 日本語のフォントにハングルが無いので、韓国語のフォントを先に（2026-12-02） */
+:root:lang(ko){--ui:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gaegu","Gothic A1",sans-serif;--min:"Nanum Myeongjo","AppleMyungjo",serif}
+:lang(ko) body{word-break:keep-all}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --ink:#231f2b;--paper:#f2ecdf;--paper2:#e4dccb;--red:#c4302b;--gold:#e7b43b;--night:#2b2f55;--sub:#5a5550;
@@ -182,6 +185,15 @@ html.tm-adlift .rfoot a,html.tm-adlift .rfoot button{min-height:20px}
 @media (max-height:720px){#tmStartAd{margin-top:26px!important;margin-bottom:12px!important}}
 @media (max-height:660px){:root:root #vResult{padding-top:calc(env(safe-area-inset-top) + 6px)}:root:root .photo{aspect-ratio:16/2.4}:root:root .rbtns{padding-top:4px;gap:4px}:root:root #rHead{font-size:24px;margin:3px 0 2px}:root:root #rSub{display:none}:root:root .gauges{margin-top:4px;gap:2px 8px}:root:root .mast .name{font-size:17px}:root:root .paper{padding:8px 10px}}
 html{height:100%}
+/* 言語は押すと3つから選ぶ（2026-12-02 本人「3つから選べる形に」）。ボタンには地球と今の言語と ▾ */
+#bLang:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;width:auto!important;min-width:44px;padding-left:8px!important;padding-right:8px!important}
+#bLang::after{content:'';display:inline-block;margin-left:5px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8;vertical-align:middle}
+#langMenu{position:fixed;top:56px;right:8px;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(16,16,18,.96);border:1px solid rgba(255,255,255,.25);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#langMenu[hidden]{display:none!important}
+#langMenu button{height:44px;margin:0;padding:0 16px;text-align:left;font-weight:700;font-size:15px;line-height:1;color:#f4f4f2;background:none;border:0;border-radius:0;box-shadow:none;font-family:'Zen Kaku Gothic New','Gothic A1','Hiragino Sans','Apple SD Gothic Neo',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#langMenu button+button{border-top:1px solid rgba(255,255,255,.12)}
+#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.14)}
+#langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:currentColor}
 </style>
 </head>
 <body>
@@ -200,7 +212,7 @@ html{height:100%}
     <div class="stRow"><button id="bMic" class="big"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="20" cy="11" r="8" fill="#e3e6ea" stroke="#23121a" stroke-width="2"/><path d="M14.5 13.5 13 15" stroke="#23121a" stroke-width="2"/><path d="M15 16 5 28" stroke="#23121a" stroke-width="6" stroke-linecap="round"/><path d="M15 16 5 28" stroke="#3a3540" stroke-width="3" stroke-linecap="round"/><path d="M16 7.5l6 6M18 5.5l5.5 5.5" stroke="#9aa0a8" stroke-width="1.2"/></svg><span id="tMic">マイクで歌う</span></button><button id="bHow" class="qSq" type="button" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2a3.1 3.1 0 1 1 4.6 2.7c-1 .6-1.6 1.2-1.6 2.4M12 17.8h.01" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <p class="priv" id="tPriv"></p>
     <button id="bFinger" class="sub"></button>
-    <nav class="mini"><button id="bLang"></button><a id="aPriv" href="privacy.html" target="_blank" rel="noopener"></a></nav>
+    <nav class="mini"><button id="bLang" aria-label="Language" aria-haspopup="true" aria-expanded="false"></button><a id="aPriv" href="privacy.html" target="_blank" rel="noopener"></a></nav>
   </div>
 </main>
 
@@ -272,6 +284,7 @@ html{height:100%}
 <button id="bMute" aria-label="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f2ecdf"/><path id="muteWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#f2ecdf" stroke-width="2" stroke-linecap="round"/><path id="muteX" d="M16 9l5 6M21 9l-5 6" stroke="#f2ecdf" stroke-width="2" stroke-linecap="round" hidden/></svg></button>
 <div id="toast" hidden></div>
 
+<div id="langMenu" role="menu" hidden><button type="button" role="menuitemradio" data-l="ja">日本語</button><button type="button" role="menuitemradio" data-l="en">English</button><button type="button" role="menuitemradio" data-l="ko">한국어</button></div>
 <script>
 // ブラウザの拡大を止める（ピンチ・ダブルタップ・トラックパッドのピンチ・Ctrl+ホイール/キー）。iOS は user-scalable=no を無視するので JS でも止める
 (function(){
@@ -299,9 +312,10 @@ html{height:100%}
 <script src="tm.js?v=2" data-game="akichi-recital"></script>
 <script src="sfx.js?v=2"></script>
 <script src="analyzer.js?v=3"></script>
-<script src="data.js?v=2"></script>
-<script src="game.js?v=8"></script>
-<script src="support.js?v=5" data-ja="のど飴" data-en="a throat lozenge"></script>
+<script src="data.js?v=9"></script>
+<script src="ko.js?v=9"></script>
+<script src="game.js?v=9"></script>
+<script src="support.js?v=9" data-ja="のど飴" data-en="a throat lozenge" data-ko="목캔디"></script>
 <script>(function(){var a=document.getElementById('btnAgain'),x=document.getElementById('bPost');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 <script>(function(){var a=document.getElementById('bMic'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
