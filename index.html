@@ -316,7 +316,7 @@ html{height:100%}
 <script src="ko.js?v=9"></script>
 <script src="game.js?v=9"></script>
 <script src="support.js?v=9" data-ja="のど飴" data-en="a throat lozenge" data-ko="목캔디"></script>
-<script>(function(){var a=document.getElementById('btnAgain'),x=document.getElementById('bPost');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
-<script>(function(){var a=document.getElementById('bMic'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('btnAgain'),x=document.getElementById('bPost');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8&&x.style.width!==h+'px')x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(f)}).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('bMic'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8&&x.style.width!==h+'px'){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(f)}).observe(a);f()})()</script>
 </body>
 </html>
